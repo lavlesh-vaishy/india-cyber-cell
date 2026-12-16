@@ -54,6 +54,7 @@ body.glass-open #svcView .wrap{opacity:1;transform:none}
 @media (max-width:520px){#svcView section{padding:68px 8px 32px}#svcView .wrap{padding:2px 14px 20px;border-radius:18px}}
 @media (prefers-reduced-motion:reduce){#glassBg,#home,#svcView .wrap{transition:none}body.glass-open #home{transform:none}#svcView .wrap{transform:none}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#glassBg{background:rgba(29,35,48,.55)}#svcView .wrap{background:rgba(255,255,255,.97)}body.glass-open #home{filter:blur(6px)}}
+.notice{background:#fff7e6;border:1px solid #f5c26b;border-radius:14px;padding:14px 16px;margin:20px 0 0}.notice b{display:block;font-size:16px;color:#8a4b00}.notice p{margin:4px 0 0;font-size:15px}
 </style>
 </head>
 <body>
@@ -69,6 +70,7 @@ body.glass-open #svcView .wrap{opacity:1;transform:none}
 <a class="btn alt" href="https://wa.me/919893878855" target="_blank" rel="noopener">WhatsApp</a>
 </div></div>
 
+<div class="wrap" id="aadhaarNotice"><div class="notice"><b data-t="ntH">📢 आधार में ईमेल अपडेट 31 दिसंबर 2026 तक फ्री</b><p data-t="ntP">UIDAI ने आधार ऐप से ईमेल जोड़ने/बदलने की ₹75 फीस 31 दिसंबर 2026 तक माफ की है। छूट सिर्फ Aadhaar App पर है, आधार सेंटर पर नहीं। मदद चाहिए तो कॉल या WhatsApp करें: 9893878855</p></div></div>
 <section><div class="wrap">
 <h2 data-t="chooseH">सेवा चुनिए</h2>
 <p class="sub" data-t="chooseP">सेवा पर क्लिक करें और ज़रूरी दस्तावेज़ अपलोड करें — हम फ़ाइल खुद छोटी (compress) करके आपका काम शुरू कर देंगे।</p>
@@ -161,6 +163,7 @@ var T = {
  errMob:['Enter a 10 digit mobile number','10 अंकों का मोबाइल नंबर डालिए'], errDoc:['Required document missing: ','ज़रूरी दस्तावेज़ बाकी है: '],
  sending:['Sending, please wait...','भेजा जा रहा है, कृपया रुकिए...'], done:['✓ We received your documents! We will call you soon.','✓ आपके दस्तावेज़ मिल गए! हम जल्दी कॉल करेंगे।'],
  tellWa:['Tell us on WhatsApp','WhatsApp पर बताएं'], fail:['Could not send. Please try again or send on WhatsApp 9893878855.','भेजने में दिक्कत आई। कृपया दोबारा कोशिश करें या WhatsApp 9893878855 पर भेजें।'],
+ ntH:['📢 Aadhaar email update free till 31 December 2026','📢 आधार में ईमेल अपडेट 31 दिसंबर 2026 तक फ्री'], ntP:['UIDAI has waived the ₹75 fee for adding or changing your email through the Aadhaar App until 31 December 2026. The waiver is only in the Aadhaar App, not at Aadhaar centres. Need help? Call or WhatsApp 9893878855','UIDAI ने आधार ऐप से ईमेल जोड़ने/बदलने की ₹75 फीस 31 दिसंबर 2026 तक माफ की है। छूट सिर्फ Aadhaar App पर है, आधार सेंटर पर नहीं। मदद चाहिए तो कॉल या WhatsApp करें: 9893878855'],
  free:['Free','फ्री'], portal:['Portal fee','पोर्टल फीस'], portal50:['Portal fee + ₹50','पोर्टल फीस + ₹50'], form:['Form fee','फॉर्म फीस'], form50:['Form fee + ₹50','फॉर्म फीस + ₹50'], from2:['from ₹2','₹2 से']
 };
 var L = 'hi'; try { L = localStorage.getItem('icc_lang') || 'hi'; } catch (e) {}
@@ -213,6 +216,7 @@ var SV = [
 ];
 
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+if(Date.now()>=Date.parse('2027-01-01T00:00:00+05:30')){var _n=document.getElementById('aadhaarNotice');if(_n)_n.remove();}
 function renderStatic(){document.documentElement.lang=L==='hi'?'hi':'en';
  document.querySelectorAll('[data-t]').forEach(function(el){el.textContent=t(el.getAttribute('data-t'))});
  document.getElementById('langBtn').textContent=L==='hi'?'English':'हिंदी';
