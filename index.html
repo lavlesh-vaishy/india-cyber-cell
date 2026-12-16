@@ -41,6 +41,19 @@ label{display:block;font-weight:600;margin:12px 0 4px}input[type=text],input[typ
 .steps div:before{counter-increment:s;content:counter(s);position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
 footer{padding:24px 0 40px;color:var(--mut);font-size:14px;text-align:center}.back{display:inline-block;margin:16px 0 0;text-decoration:none}
 .hidden{display:none}.note{font-size:13px;color:var(--mut)}
+/* glass overlay: service screen floats over the blurred home list */
+#glassBg{position:fixed;inset:0;z-index:3;background:rgba(29,35,48,.25);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);opacity:0;pointer-events:none;transition:opacity .25s ease}
+#home{transition:transform .25s ease,filter .25s ease}
+html.glass-lock{overflow:hidden}
+#svcView{position:fixed;inset:0;z-index:4;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#svcView section{padding:72px 12px 40px}
+#svcView .wrap{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(255,255,255,.6);border-radius:20px;box-shadow:0 24px 60px rgba(29,35,48,.18),0 2px 8px rgba(29,35,48,.06);padding:4px 20px 24px;max-width:760px;opacity:0;transform:scale(.96);transition:opacity .25s ease,transform .25s ease}
+body.glass-open #glassBg{opacity:1;pointer-events:auto}
+body.glass-open #home{transform:scale(.98)}
+body.glass-open #svcView .wrap{opacity:1;transform:none}
+@media (max-width:520px){#svcView section{padding:68px 8px 32px}#svcView .wrap{padding:2px 14px 20px;border-radius:18px}}
+@media (prefers-reduced-motion:reduce){#glassBg,#home,#svcView .wrap{transition:none}body.glass-open #home{transform:none}#svcView .wrap{transform:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#glassBg{background:rgba(29,35,48,.55)}#svcView .wrap{background:rgba(255,255,255,.97)}body.glass-open #home{filter:blur(6px)}}
 </style>
 </head>
 <body>
@@ -91,7 +104,8 @@ footer{padding:24px 0 40px;color:var(--mut);font-size:14px;text-align:center}.ba
 </div></section>
 </div>
 
-<div id="svcView" class="hidden"><section><div class="wrap">
+<div id="glassBg" aria-hidden="true"></div>
+<div id="svcView" class="hidden" role="dialog" aria-modal="true" aria-labelledby="svTitle"><section><div class="wrap">
 <a class="back" href="#" data-t="back">← सभी सेवाएं</a>
 <h2 id="svTitle"></h2>
 <p class="sub" id="svSub"></p>
@@ -209,14 +223,23 @@ function renderStatic(){document.documentElement.lang=L==='hi'?'hi':'en';
 document.getElementById('langBtn').onclick=function(){L=L==='hi'?'en':'hi';try{localStorage.setItem('icc_lang',L)}catch(e){};renderStatic();route()};
 
 var cur=null, out={};
+var GH=document.getElementById('home'),GV=document.getElementById('svcView'),GR=document.documentElement,gOpen=false,gFromHome=false,gY=0,gT=null,gBooted=false;
+function openLayer(){if(gOpen)return;gOpen=true;clearTimeout(gT);gY=window.pageYOffset||0;
+GH.style.transformOrigin='50% '+(gY+window.innerHeight/2)+'px';var sb=window.innerWidth-GR.clientWidth;if(sb>0)GR.style.paddingRight=sb+'px';
+GR.classList.add('glass-lock');GH.setAttribute('aria-hidden','true');GV.classList.remove('hidden');GV.scrollTop=0;void GV.offsetWidth;document.body.classList.add('glass-open')}
+function closeLayer(){if(!gOpen)return;gOpen=false;document.body.classList.remove('glass-open');GH.removeAttribute('aria-hidden');
+GR.classList.remove('glass-lock');GR.style.paddingRight='';window.scrollTo(0,gY);gT=setTimeout(function(){if(!gOpen)GV.classList.add('hidden')},260)}
+function closeSvc(){if(!gOpen)return;if(gFromHome)history.back();else{history.replaceState(null,'',location.pathname+location.search);route()}}
+GV.querySelector('.back').addEventListener('click',function(e){e.preventDefault();closeSvc()});
+GV.addEventListener('click',function(e){if(!e.target.closest('.wrap'))closeSvc()});
+document.addEventListener('keydown',function(e){if((e.key==='Escape'||e.key==='Esc')&&gOpen)closeSvc()});
 function route(){var m=location.hash.match(/^#s\/(.+)$/);var s=m&&SV.filter(function(x){return x.id===m[1]})[0];
-document.getElementById('home').classList.toggle('hidden',!!s);document.getElementById('svcView').classList.toggle('hidden',!s);
-if(!s){cur=null;return}if(cur!==s){out={};window.scrollTo(0,0)}cur=s;document.getElementById('svTitle').textContent=tx(s.n);
+if(!s){cur=null;closeLayer();return}if(!gOpen){gFromHome=gBooted;openLayer()}if(cur!==s){out={};GV.scrollTop=0}cur=s;document.getElementById('svTitle').textContent=tx(s.n);
 document.getElementById('svSub').textContent=t('onlineFee')+': '+tx(s.fee)+' · '+t('ourRate')+': '+tx(s.r);document.getElementById('fst').innerHTML=s.url?'<div style="margin:12px 0 16px"><a class="btn" href="'+s.url+'" target="_blank" rel="noopener" style="font-size:15px;display:inline-block">🔗 '+(L==='hi'?'ऑनलाइन एडमिशन फॉर्म खोलें ↗':'Open Direct Admission Form ↗')+'</a></div>':'';
 document.getElementById('docs').innerHTML=s.d.map(function(x,i){var fmt=x[1]==='jpg'?t('fPhoto'):x[1]==='pdf'?t('fPdf'):t('fAny');
 return '<div class="doc"><div class="hd"><b>'+esc(tx(x[0]))+(x[3]?' <span class="req">*</span>':' <small>('+t('optional')+')</small>')+'</b><small>'+fmt+(x[1]==='any'?'':' · max '+x[2]+' KB, '+t('auto'))+'</small></div>'+
 '<input type="file" data-i="'+i+'" accept="'+(x[1]==='jpg'?'image/*':'image/*,application/pdf'+(x[1]==='any'?',.doc,.docx':''))+'"><div class="st" id="st'+i+'">'+(out[i]?'✓ '+t('ready')+': '+esc(out[i].name):'')+'</div></div>'}).join('')}
-window.addEventListener('hashchange',route);renderStatic();route();
+window.addEventListener('hashchange',route);renderStatic();route();gBooted=true;
 
 document.getElementById('docs').addEventListener('change',function(e){var inp=e.target;if(!inp.files||!inp.files[0])return;var i=+inp.dataset.i;var x=cur.d[i];var st=document.getElementById('st'+i);
 st.className='st';st.textContent=t('compressing');delete out[i];
