@@ -55,9 +55,31 @@ body.glass-open #svcView .wrap{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){#glassBg,#home,#svcView .wrap{transition:none}body.glass-open #home{transform:none}#svcView .wrap{transform:none}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#glassBg{background:rgba(29,35,48,.55)}#svcView .wrap{background:rgba(255,255,255,.97)}body.glass-open #home{filter:blur(6px)}}
 .notice{background:#fff7e6;border:1px solid #f5c26b;border-radius:14px;padding:14px 16px;margin:20px 0 0}.notice b{display:block;font-size:16px;color:#8a4b00}.notice p{margin:4px 0 0;font-size:15px}
+/* === glass theme 2026-12 === */
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:radial-gradient(38% 32% at 12% 18%,rgba(15,107,92,.20),transparent 70%),radial-gradient(34% 30% at 88% 30%,rgba(243,154,43,.18),transparent 70%),radial-gradient(40% 34% at 70% 88%,rgba(27,138,60,.16),transparent 70%),radial-gradient(30% 28% at 20% 80%,rgba(42,111,176,.12),transparent 70%),var(--bg);filter:blur(10px)}
+header.top{background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.35);box-shadow:0 4px 18px rgba(29,35,48,.06)}
+.lang{background:rgba(255,255,255,.6)}
+.svc,.panel,.steps div,table{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);border:1px solid rgba(255,255,255,.55);box-shadow:0 6px 22px rgba(29,35,48,.07)}
+.svc span{color:#525a6a}.doc{background:rgba(252,251,248,.7)}
+.notice{background:rgba(255,247,230,.78);-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%)}
+.svc-demo{display:block;width:100%;height:112px;object-fit:contain;margin:0 0 10px;border-radius:10px;background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.6);padding:6px}
+.demo-fig{margin:4px 0 16px;text-align:center}.demo-fig img{display:block;width:100%;max-width:340px;max-height:300px;height:auto;object-fit:contain;margin:0 auto;border-radius:12px;box-shadow:0 8px 24px rgba(29,35,48,.12);background:#fff}
+.demo-fig figcaption{font-size:12.5px;color:var(--warn);font-weight:600;margin-top:6px}
+#app-loader{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(246,244,239,.55);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);transition:opacity .35s ease}
+#app-loader.hide{opacity:0;pointer-events:none}
+#app-loader .ring-wrap{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.6);box-shadow:0 10px 30px rgba(15,107,92,.18)}
+#app-loader .ring{width:46px;height:46px;border-radius:50%;border:4px solid rgba(15,107,92,.18);border-top-color:var(--acc);animation:icc-spin .8s linear infinite}
+#app-loader .ld-name{font-weight:800;color:var(--ink);font-size:15px}
+@keyframes icc-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#app-loader .ring{animation-duration:1.6s}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header.top{background:rgba(255,255,255,.95)}.svc,.panel,.steps div,table{background:rgba(255,255,255,.94)}.notice{background:#fff7e6}#app-loader{background:rgba(246,244,239,.97)}}
+@media (prefers-reduced-transparency:reduce){header.top,.svc,.panel,.steps div,table,#svcView .wrap{background:rgba(255,255,255,.96)}}
+/* === end glass theme === */
 </style>
 </head>
 <body>
+<div id="app-loader" role="status" aria-live="polite"><div class="ring-wrap"><div class="ring"></div></div><div class="ld-name">India Cyber Cell</div></div>
+<script>(function(){var done=false;function hide(){if(done)return;done=true;var l=document.getElementById('app-loader');if(!l)return;l.classList.add('hide');setTimeout(function(){l.parentNode&&l.parentNode.removeChild(l)},400)}window.addEventListener('load',hide);setTimeout(hide,2500)})();</script>
 <header class="top"><div class="wrap nav"><a class="brand" href="#">🇮🇳 India Cyber Cell</a>
 <div class="acts"><button class="btn lang" id="langBtn" type="button">English</button><a class="btn" href="tel:+919893878855">📞 <span data-t="call">कॉल</span></a></div></div></header>
 
@@ -111,6 +133,7 @@ body.glass-open #svcView .wrap{opacity:1;transform:none}
 <a class="back" href="#" data-t="back">← सभी सेवाएं</a>
 <h2 id="svTitle"></h2>
 <p class="sub" id="svSub"></p>
+<div id="svDemo"></div>
 <div class="panel">
 <form id="f">
 <label><span data-t="name">आपका नाम</span> <span class="req">*</span></label><input type="text" id="nm" required="">
@@ -215,6 +238,12 @@ var SV = [
  {id:'print',c:'print',n:['Send files for print / xerox','प्रिंट / ज़ेरॉक्स के लिए फ़ाइल भेजें'],fee:'-',r:'from2',d:[d(['Print file 1','प्रिंट फ़ाइल 1'],'any',5000,1),d(['Print file 2','प्रिंट फ़ाइल 2'],'any',5000,0),d(['Print file 3','प्रिंट फ़ाइल 3'],'any',5000,0)]}
 ];
 
+
+// demo sample images (illustrative mockups, not real documents)
+var IMG={'aadhaar-update':'aadhaar','aadhaar-pvc':'aadhaar','aadhaar-print':'aadhaar','pan-new':'pan','epan':'pan','pan-correction':'pan','ll':'dl','dl':'dl','dl-renew':'dl',voter:'voter',ayushman:'ayushman',certificate:'certificate','samagra-new':'samagra','samagra-ekyc':'samagra','samagra-transfer':'samagra',birth:'birth',death:'death',marriage:'marriage',ration:'ration',pension:'pension',jobcard:'jobcard',awas:'awas',ladli:'ladli',sambal:'sambal',kisan:'khasra',gst:'gst','job-form':'exam-form',scholarship:'scholarship',admission:'admission','gaurish-admission':'admission',print:'print'};
+var CARDS={aadhaar:1,pan:1,dl:1,voter:1,ayushman:1,samagra:1,sambal:1};
+function demoImg(s,cls){var k=IMG[s.id];if(!k)return '';var c=CARDS[k],alt=(L==='hi'?'नमूना फोटो (डेमो, असली दस्तावेज़ नहीं): ':'Demo sample (not a real document): ')+tx(s.n);
+return '<img class="'+cls+'" src="img/demo/'+k+'.svg" width="'+(c?340:240)+'" height="'+(c?214:320)+'" loading="lazy" decoding="async" alt="'+esc(alt)+'">'}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 if(Date.now()>=Date.parse('2027-01-01T00:00:00+05:30')){var _n=document.getElementById('aadhaarNotice');if(_n)_n.remove();}
 function renderStatic(){document.documentElement.lang=L==='hi'?'hi':'en';
@@ -222,7 +251,7 @@ function renderStatic(){document.documentElement.lang=L==='hi'?'hi':'en';
  document.getElementById('langBtn').textContent=L==='hi'?'English':'हिंदी';
  document.getElementById('msg').placeholder=L==='hi'?'कोई जानकारी जो आप बताना चाहें':'Anything you would like to tell us';
  var h='',c='';SV.forEach(function(s){if(s.c!==c){if(c)h+='</div>';c=s.c;h+='<div class="cat">'+esc(tx(C[c]))+'</div><div class="grid">'}
- h+=(s.url?'<a class="svc" href="'+s.url+'" target="_blank" rel="noopener"><b>'+esc(tx(s.n))+'</b><span>'+(L==='hi'?'ऑनलाइन फॉर्म खोलें ↗':'Open online form ↗')+'</span><span class="pr">'+(L==='hi'?'डायरेक्ट लिंक':'Direct link')+'</span></a>':'<a class="svc" href="#s/'+s.id+'"><b>'+esc(tx(s.n))+'</b><span>'+t('onlineFee')+': '+esc(tx(s.fee))+'</span><span class="pr">'+t('ourRate')+': '+esc(tx(s.r))+'</span></a>');});
+ h+=(s.url?'<a class="svc" href="'+s.url+'" target="_blank" rel="noopener">'+demoImg(s,'svc-demo')+'<b>'+esc(tx(s.n))+'</b><span>'+(L==='hi'?'ऑनलाइन फॉर्म खोलें ↗':'Open online form ↗')+'</span><span class="pr">'+(L==='hi'?'डायरेक्ट लिंक':'Direct link')+'</span></a>':'<a class="svc" href="#s/'+s.id+'">'+demoImg(s,'svc-demo')+'<b>'+esc(tx(s.n))+'</b><span>'+t('onlineFee')+': '+esc(tx(s.fee))+'</span><span class="pr">'+t('ourRate')+': '+esc(tx(s.r))+'</span></a>');});
  document.getElementById('svcList').innerHTML=h+'</div>'}
 document.getElementById('langBtn').onclick=function(){L=L==='hi'?'en':'hi';try{localStorage.setItem('icc_lang',L)}catch(e){};renderStatic();route()};
 
@@ -239,7 +268,7 @@ GV.addEventListener('click',function(e){if(!e.target.closest('.wrap'))closeSvc()
 document.addEventListener('keydown',function(e){if((e.key==='Escape'||e.key==='Esc')&&gOpen)closeSvc()});
 function route(){var m=location.hash.match(/^#s\/(.+)$/);var s=m&&SV.filter(function(x){return x.id===m[1]})[0];
 if(!s){cur=null;closeLayer();return}if(!gOpen){gFromHome=gBooted;openLayer()}if(cur!==s){out={};GV.scrollTop=0}cur=s;document.getElementById('svTitle').textContent=tx(s.n);
-document.getElementById('svSub').textContent=t('onlineFee')+': '+tx(s.fee)+' · '+t('ourRate')+': '+tx(s.r);document.getElementById('fst').innerHTML=s.url?'<div style="margin:12px 0 16px"><a class="btn" href="'+s.url+'" target="_blank" rel="noopener" style="font-size:15px;display:inline-block">🔗 '+(L==='hi'?'ऑनलाइन एडमिशन फॉर्म खोलें ↗':'Open Direct Admission Form ↗')+'</a></div>':'';
+var dm=demoImg(s,'');document.getElementById('svDemo').innerHTML=dm?'<figure class="demo-fig">'+dm+'<figcaption>'+(L==='hi'?'नमूना फोटो — यह असली दस्तावेज़ नहीं है, सिर्फ पहचान के लिए':'Demo sample — not a real document, for reference only')+'</figcaption></figure>':'';document.getElementById('svSub').textContent=t('onlineFee')+': '+tx(s.fee)+' · '+t('ourRate')+': '+tx(s.r);document.getElementById('fst').innerHTML=s.url?'<div style="margin:12px 0 16px"><a class="btn" href="'+s.url+'" target="_blank" rel="noopener" style="font-size:15px;display:inline-block">🔗 '+(L==='hi'?'ऑनलाइन एडमिशन फॉर्म खोलें ↗':'Open Direct Admission Form ↗')+'</a></div>':'';
 document.getElementById('docs').innerHTML=s.d.map(function(x,i){var fmt=x[1]==='jpg'?t('fPhoto'):x[1]==='pdf'?t('fPdf'):t('fAny');
 return '<div class="doc"><div class="hd"><b>'+esc(tx(x[0]))+(x[3]?' <span class="req">*</span>':' <small>('+t('optional')+')</small>')+'</b><small>'+fmt+(x[1]==='any'?'':' · max '+x[2]+' KB, '+t('auto'))+'</small></div>'+
 '<input type="file" data-i="'+i+'" accept="'+(x[1]==='jpg'?'image/*':'image/*,application/pdf'+(x[1]==='any'?',.doc,.docx':''))+'"><div class="st" id="st'+i+'">'+(out[i]?'✓ '+t('ready')+': '+esc(out[i].name):'')+'</div></div>'}).join('')}
